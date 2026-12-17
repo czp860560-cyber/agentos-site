@@ -1,75 +1,667 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AgentOS — The Operating Layer for Autonomous AI</title>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: radial-gradient(circle at top, #111827 0%, #030712 70%);
-      color: #f9fafb;
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 24px;
+  <title>AgentOS — 让智能体真正跑起来</title>
+  <meta name="description" content="AgentOS 把模型、工具与记忆组织成可编排的运行环境，从原型到生产一条链路搞定。" />
+  <meta name="theme-color" content="#06070b" />
+  <link rel="stylesheet" href="./style.css?v=9" />
+  <script>document.documentElement.classList.add('js');</script>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three.module.js?v=9"
+      }
     }
-    .card {
-      max-width: 640px;
-      width: 100%;
-      padding: 48px 36px;
-      border-radius: 20px;
-      background: rgba(17, 24, 39, 0.72);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      text-align: center;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
-    }
-    .badge {
-      display: inline-block;
-      padding: 6px 14px;
-      border-radius: 999px;
-      font-size: 12px;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      background: rgba(16, 185, 129, 0.15);
-      color: #34d399;
-      border: 1px solid rgba(52, 211, 153, 0.3);
-      margin-bottom: 20px;
-    }
-    h1 {
-      font-size: 2.5rem;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      margin-bottom: 14px;
-      background: linear-gradient(135deg, #ffffff 0%, #93c5fd 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-    p {
-      font-size: 1.05rem;
-      line-height: 1.7;
-      color: #9ca3af;
-      margin-bottom: 28px;
-    }
-    .domain {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.9rem;
-      color: #60a5fa;
-      padding: 8px 16px;
-      border-radius: 10px;
-      background: rgba(59, 130, 246, 0.1);
-      display: inline-block;
-    }
-  </style>
+  </script>
 </head>
 <body>
-  <main class="card">
-    <div class="badge">System Online</div>
-    <h1>AgentOS</h1>
-    <p>An open workspace and operating layer for autonomous AI agents, workflows, and next-generation personal computing.</p>
-    <div class="domain">agentos.loc.cc</div>
+  <div class="progress" aria-hidden="true"><span id="progressBar"></span></div>
+  <div class="bg" aria-hidden="true">
+    <div class="bg-grid"></div>
+    <div class="orb orb-a"></div>
+    <div class="orb orb-b"></div>
+  </div>
+
+  <header class="nav" id="nav">
+    <a class="logo" href="#top">
+      <span class="logo-mark" aria-hidden="true"></span>
+      AgentOS
+    </a>
+    <nav class="nav-links" aria-label="主导航">
+      <a href="#capabilities" data-nav>能力</a>
+      <a href="#console" data-nav>控制台</a>
+      <a href="#roundtable" data-nav>圆桌</a>
+      <a href="#scenarios" data-nav>场景</a>
+      <a href="#pipeline" data-nav>流程</a>
+      <a href="#pricing" data-nav>定价</a>
+      <a href="#faq" data-nav>问答</a>
+    </nav>
+    <div class="nav-actions">
+      <a class="nav-ghost" href="https://github.com/czp860560-cyber/agentos-site" target="_blank" rel="noreferrer">GitHub</a>
+      <a class="nav-cta" href="#pricing">开始使用</a>
+      <button class="nav-burger" id="navBurger" type="button" aria-label="打开菜单" aria-expanded="false">
+        <span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <div class="nav-panel" id="navPanel">
+    <a href="#capabilities">能力</a>
+    <a href="#console">控制台</a>
+    <a href="#roundtable">圆桌</a>
+    <a href="#scenarios">场景</a>
+    <a href="#pipeline">流程</a>
+    <a href="#pricing">定价</a>
+    <a href="#faq">问答</a>
+    <a href="https://github.com/czp860560-cyber/agentos-site" target="_blank" rel="noreferrer">GitHub 源码</a>
+  </div>
+
+  <aside class="rail" id="rail" aria-hidden="true"></aside>
+
+  <main>
+    <section class="hero" id="top">
+      <div class="hero-card" id="stage">
+      <canvas id="scene" aria-hidden="true"></canvas>
+      <canvas id="scene2d" class="fallback-canvas" aria-hidden="true"></canvas>
+      <div class="hero-fallback" aria-hidden="true"></div>
+      <div class="hero-scrim" aria-hidden="true"></div>
+
+      <div class="hero-inner" id="heroInner">
+        <p class="hero-tag"><i></i>Agent Runtime · v2.0 开源</p>
+        <h1 class="hero-title">
+          <span class="line"><span>让智能体</span></span>
+          <span class="line"><span class="grad">真正跑起来</span></span>
+        </h1>
+        <p class="hero-lead">AgentOS 把模型、工具与记忆组织成可编排的运行环境，从原型到生产，一条链路搞定。</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#console">看它怎么跑</a>
+          <a class="btn btn-ghost" href="https://github.com/czp860560-cyber/agentos-site" target="_blank" rel="noreferrer">查看源码</a>
+        </div>
+        <dl class="hero-facts">
+          <div><dt>MIT</dt><dd>开源协议</dd></div>
+          <div><dt>0</dt><dd>外部依赖</dd></div>
+          <div><dt>120ms</dt><dd>平均首字节</dd></div>
+        </dl>
+      </div>
+
+      <div class="drag-hint" id="dragHint" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11V6a1.5 1.5 0 013 0v4M12 10V4.5a1.5 1.5 0 013 0V10M15 10V6.5a1.5 1.5 0 013 0V14a6 6 0 01-6 6h-1.2a5 5 0 01-3.9-1.9L5 15.2a1.6 1.6 0 012.3-2.2L9 14.5"/></svg>
+        按住拖动，旋转 3D 场景
+      </div>
+      <div class="scroll-cue" aria-hidden="true"><span></span></div>
+      </div>
+    </section>
+
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee-track">
+        <div class="marquee-group">
+          <span>Nova Labs</span><i></i><span>Hexa</span><i></i><span>Orbit</span><i></i><span>Flux</span><i></i><span>Kite</span><i></i><span>Mono</span><i></i><span>Pulse</span><i></i><span>Delta</span><i></i>
+        </div>
+        <div class="marquee-group">
+          <span>Nova Labs</span><i></i><span>Hexa</span><i></i><span>Orbit</span><i></i><span>Flux</span><i></i><span>Kite</span><i></i><span>Mono</span><i></i><span>Pulse</span><i></i><span>Delta</span><i></i>
+        </div>
+      </div>
+    </div>
+
+    <section class="section" id="capabilities">
+      <header class="sec-head">
+        <p class="sec-label" data-reveal="left"><b>01</b>Capabilities</p>
+        <div>
+          <h2 data-reveal="mask">为智能体而生的底座</h2>
+          <p class="sec-sub" data-reveal style="--d: .1s">从编排到观测，一套系统覆盖智能体的完整生命周期。</p>
+        </div>
+      </header>
+
+      <div class="bento">
+        <article class="card card-wide" data-reveal="scale" data-tilt style="--d: .05s">
+          <div class="card-head">
+            <span class="card-ico" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="2.4"/><circle cx="19" cy="6" r="2.4"/><circle cx="19" cy="18" r="2.4"/><path d="M7.3 11l9.2-4M7.3 13l9.2 4"/></svg>
+            </span>
+            <div>
+              <h3>可编排工作流</h3>
+              <p>用声明式配置把模型、工具和子智能体串起来，支持并行、重试与回退，复杂任务拆成可复用的节点。</p>
+            </div>
+          </div>
+          <div class="flow" aria-hidden="true">
+            <span class="flow-node">Trigger</span>
+            <span class="flow-edge"><i></i></span>
+            <span class="flow-node">Planner</span>
+            <span class="flow-edge"><i></i></span>
+            <span class="flow-node is-accent">Tool Call</span>
+            <span class="flow-edge"><i></i></span>
+            <span class="flow-node">Memory</span>
+            <span class="flow-edge"><i></i></span>
+            <span class="flow-node">Answer</span>
+          </div>
+        </article>
+
+        <article class="card" data-reveal="scale" data-tilt style="--d: .12s">
+          <span class="card-ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="2.5"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg>
+          </span>
+          <h3>长期记忆</h3>
+          <p>向量检索加结构化上下文，跨会话记住用户偏好、项目事实与历史决策。</p>
+        </article>
+
+        <article class="card" data-reveal="scale" data-tilt style="--d: .18s">
+          <span class="card-ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6.5a4 4 0 015.2 5.2l-8 8a2.8 2.8 0 01-4-4l8-8"/><path d="M5 5l3 3"/></svg>
+          </span>
+          <h3>工具调用</h3>
+          <p>搜索、代码执行、浏览器与自定义 API 统一接入，参数校验与超时重试开箱即用。</p>
+        </article>
+
+        <article class="card" data-reveal="scale" data-tilt style="--d: .24s">
+          <span class="card-ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h11l-3-3M20 17H9l3 3"/><path d="M4 7v3M20 17v-3"/></svg>
+          </span>
+          <h3>多模型路由</h3>
+          <p>按任务难度、成本与延迟自动选模型，主模型不可用时无缝回退到备用通道。</p>
+        </article>
+
+        <article class="card" data-reveal="scale" data-tilt style="--d: .3s">
+          <span class="card-ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12s-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.6"/></svg>
+          </span>
+          <h3>全程可观测</h3>
+          <p>每次调用的输入、输出、耗时与成本全程留痕，链路追踪一键定位问题。</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="console">
+      <header class="sec-head">
+        <p class="sec-label" data-reveal="left"><b>02</b>Console</p>
+        <div>
+          <h2 data-reveal="mask">一个控制台，看清每一次运行</h2>
+          <p class="sec-sub" data-reveal style="--d: .1s">继续向下滚动，右侧窗口会跟随左侧步骤切换视图。</p>
+        </div>
+      </header>
+
+      <div class="console">
+        <div class="csteps">
+          <article class="cstep is-active" data-panel="0">
+            <span class="cstep-num">01</span>
+            <h3>一眼看清运行状况</h3>
+            <p>所有智能体的运行数、成功率、延迟与成本实时汇总，异常自动标红。</p>
+          </article>
+          <article class="cstep" data-panel="1">
+            <span class="cstep-num">02</span>
+            <h3>工作流以节点呈现</h3>
+            <p>每个节点的状态、耗时与重试次数清晰可见，卡在哪一步一眼就能定位。</p>
+          </article>
+          <article class="cstep" data-panel="2">
+            <span class="cstep-num">03</span>
+            <h3>链路追踪到单次调用</h3>
+            <p>展开任何一条运行记录，查看完整的输入输出与工具调用时间线。</p>
+          </article>
+        </div>
+
+        <div class="console-stage" data-reveal="scale">
+          <div class="app">
+            <div class="app-bar">
+              <i></i><i></i><i></i>
+              <span>AgentOS Console</span>
+              <em class="app-live"><b></b>Live</em>
+            </div>
+            <div class="app-body">
+              <aside class="app-side" aria-hidden="true">
+                <span class="side-item is-on"><b></b>概览</span>
+                <span class="side-item"><b></b>工作流</span>
+                <span class="side-item"><b></b>追踪</span>
+                <span class="side-item"><b></b>工具</span>
+                <span class="side-item"><b></b>记忆</span>
+                <span class="side-item"><b></b>设置</span>
+              </aside>
+
+              <div class="app-main">
+                <div class="cpanel is-on" data-panel="0">
+                  <div class="tiles">
+                    <div class="tile"><span>今日运行</span><strong>1,284</strong><em>+12.4%</em></div>
+                    <div class="tile"><span>平均延迟</span><strong>118<small>ms</small></strong><em>+8.1%</em></div>
+                    <div class="tile"><span>今日成本</span><strong>$2.41</strong><em>+3.2%</em></div>
+                  </div>
+                  <div class="chart" aria-hidden="true">
+                    <i style="--h: 42%"></i><i style="--h: 58%"></i><i style="--h: 48%"></i><i style="--h: 72%"></i><i style="--h: 64%"></i><i style="--h: 88%"></i><i style="--h: 76%"></i><i style="--h: 95%"></i><i style="--h: 68%"></i><i style="--h: 82%"></i>
+                  </div>
+                  <div class="runs">
+                    <div class="run"><i class="ok"></i><span>research-agent</span><em>2.4s</em><b>成功</b></div>
+                    <div class="run"><i class="ok"></i><span>support-triage</span><em>1.1s</em><b>成功</b></div>
+                    <div class="run"><i class="warn"></i><span>code-reviewer</span><em>3.8s</em><b>重试</b></div>
+                  </div>
+                </div>
+
+                <div class="cpanel" data-panel="1">
+                  <div class="wflow">
+                    <div class="wnode"><i></i><div><strong>Trigger</strong><span>webhook · 0.1s</span></div><em class="is-ok">完成</em></div>
+                    <div class="wline"></div>
+                    <div class="wnode"><i></i><div><strong>Planner</strong><span>claude-sonnet · 0.9s</span></div><em class="is-ok">完成</em></div>
+                    <div class="wline"></div>
+                    <div class="wnode is-run"><i></i><div><strong>Tool · search</strong><span>查询知识库 · 1.2s</span></div><em class="is-run">运行中</em></div>
+                    <div class="wline"></div>
+                    <div class="wnode"><i></i><div><strong>Memory</strong><span>写入上下文 · 0.2s</span></div><em>等待</em></div>
+                    <div class="wline"></div>
+                    <div class="wnode"><i></i><div><strong>Answer</strong><span>gpt-4o · 0.8s</span></div><em>等待</em></div>
+                  </div>
+                </div>
+
+                <div class="cpanel" data-panel="2">
+                  <div class="trace">
+                    <div class="trace-row"><span class="tlabel">run</span><div class="tbar" style="--s: 0%; --w: 100%"></div><em>3.2s</em></div>
+                    <div class="trace-row"><span class="tlabel">plan</span><div class="tbar c1" style="--s: 2%; --w: 28%"></div><em>0.9s</em></div>
+                    <div class="trace-row"><span class="tlabel">search</span><div class="tbar c2" style="--s: 31%; --w: 38%"></div><em>1.2s</em></div>
+                    <div class="trace-row"><span class="tlabel">rerank</span><div class="tbar c3" style="--s: 69%; --w: 12%"></div><em>0.4s</em></div>
+                    <div class="trace-row"><span class="tlabel">answer</span><div class="tbar c1" style="--s: 82%; --w: 16%"></div><em>0.5s</em></div>
+                  </div>
+                  <div class="trace-note">
+                    <span><i class="dot c1"></i>输入 1,204 tokens</span>
+                    <span><i class="dot c2"></i>输出 356 tokens</span>
+                    <span><i class="dot c3"></i>成本 $0.0041</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+    <section class="section" id="roundtable">
+      <header class="sec-head">
+        <p class="sec-label" data-reveal="left"><b>03</b>Roundtable</p>
+        <div>
+          <h2 data-reveal="mask">多智能体圆桌会议</h2>
+          <p class="sec-sub" data-reveal style="--d: .1s">四个角色围坐一桌，数据在桌面流动，每个人先思考再发言，最后收敛成可执行的结论。</p>
+        </div>
+      </header>
+
+      <div class="rt">
+        <div class="rt-stage" data-reveal="scale">
+          <div class="rt-orbit" aria-hidden="true"></div>
+
+          <svg class="rt-svg" viewBox="0 0 520 520" aria-hidden="true">
+            <circle class="rt-bus" cx="260" cy="260" r="196" />
+            <path class="rt-arc" data-arc="0" d="M260 64 A196 196 0 0 1 456 260" />
+            <path class="rt-arc" data-arc="1" d="M456 260 A196 196 0 0 1 260 456" />
+            <path class="rt-arc" data-arc="2" d="M260 456 A196 196 0 0 1 64 260" />
+            <path class="rt-arc" data-arc="3" d="M64 260 A196 196 0 0 1 260 64" />
+            <circle class="rt-packet" data-arc="0" r="4" style="offset-path: path('M260 64 A196 196 0 0 1 456 260')" />
+            <circle class="rt-packet" data-arc="1" r="4" style="offset-path: path('M456 260 A196 196 0 0 1 260 456')" />
+            <circle class="rt-packet" data-arc="2" r="4" style="offset-path: path('M260 456 A196 196 0 0 1 64 260')" />
+            <circle class="rt-packet" data-arc="3" r="4" style="offset-path: path('M64 260 A196 196 0 0 1 260 64')" />
+          </svg>
+
+          <div class="rt-table">
+            <span class="rt-ping" id="rtPing" aria-hidden="true"></span>
+            <div class="rt-center">
+              <span class="rt-kicker">当前议题</span>
+              <p class="rt-topic">如何把客服首次响应时间缩短一半？</p>
+              <span class="rt-round" id="rtRound">Round 1 / 4</span>
+            </div>
+          </div>
+
+          <button class="rt-seat is-speaking" type="button" data-i="0" aria-label="主持发言">
+            <span class="rt-avatar av-1">主</span>
+            <span class="rt-name">主持</span>
+            <span class="rt-role">Moderator</span>
+          </button>
+          <button class="rt-seat" type="button" data-i="1" aria-label="研究员发言">
+            <span class="rt-avatar av-2">研</span>
+            <span class="rt-name">研究员</span>
+            <span class="rt-role">Researcher</span>
+          </button>
+          <button class="rt-seat" type="button" data-i="2" aria-label="工程师发言">
+            <span class="rt-avatar av-3">工</span>
+            <span class="rt-name">工程师</span>
+            <span class="rt-role">Builder</span>
+          </button>
+          <button class="rt-seat" type="button" data-i="3" aria-label="评审发言">
+            <span class="rt-avatar av-4">评</span>
+            <span class="rt-name">评审</span>
+            <span class="rt-role">Critic</span>
+          </button>
+        </div>
+
+        <div class="rt-panel" data-reveal style="--d: .12s">
+          <figure class="rt-quote" id="rtQuote">
+            <figcaption class="rt-quote-head">
+              <span class="rt-avatar rt-avatar-sm av-1" id="rtAvatar">主</span>
+              <div>
+                <strong id="rtName">主持</strong>
+                <em id="rtRole">Moderator · 开场与收敛</em>
+              </div>
+              <span class="rt-badge is-think" id="rtBadge"><span id="rtBadgeText">思考中</span><i class="rt-dots" aria-hidden="true"><b></b><b></b><b></b></i></span>
+            </figcaption>
+            <ul class="rt-think" id="rtThink" aria-live="polite"></ul>
+            <blockquote id="rtText"></blockquote>
+            <p class="rt-meta" id="rtMeta">延迟 0.8s · 128 tokens · 置信度 0.93</p>
+          </figure>
+
+          <div class="rt-list" role="tablist" aria-label="发言顺序">
+            <button class="rt-row is-active" type="button" data-i="0"><span class="rt-dot av-1"></span><span class="rt-row-name">主持</span><span class="rt-row-role">拆解问题 · 收敛结论</span></button>
+            <button class="rt-row" type="button" data-i="1"><span class="rt-dot av-2"></span><span class="rt-row-name">研究员</span><span class="rt-row-role">数据与事实</span></button>
+            <button class="rt-row" type="button" data-i="2"><span class="rt-dot av-3"></span><span class="rt-row-name">工程师</span><span class="rt-row-role">方案与落地</span></button>
+            <button class="rt-row" type="button" data-i="3"><span class="rt-dot av-4"></span><span class="rt-row-name">评审</span><span class="rt-row-role">风险与兜底</span></button>
+          </div>
+
+          <p class="rt-consensus"><span>共识</span>拆分意图 → 检索知识库 → 自动回复 → 低置信转人工</p>
+        </div>
+      </div>
+
+      <ol class="rt-flow" data-reveal style="--d: .16s" aria-label="圆桌工作流">
+        <li class="rt-step is-active" data-step="0">
+          <span class="rt-step-dot">1</span>
+          <span class="rt-step-body"><b>拆解议题</b><em>主持 · 明确问题边界</em></span>
+        </li>
+        <li class="rt-step" data-step="1">
+          <span class="rt-step-dot">2</span>
+          <span class="rt-step-body"><b>数据取证</b><em>研究员 · 查事实与数据</em></span>
+        </li>
+        <li class="rt-step" data-step="2">
+          <span class="rt-step-dot">3</span>
+          <span class="rt-step-body"><b>方案设计</b><em>工程师 · 给出可落地方案</em></span>
+        </li>
+        <li class="rt-step" data-step="3">
+          <span class="rt-step-dot">4</span>
+          <span class="rt-step-body"><b>风险评审</b><em>评审 · 找漏洞与兜底</em></span>
+        </li>
+        <li class="rt-step rt-step-end" data-step="4">
+          <span class="rt-step-dot">✓</span>
+          <span class="rt-step-body"><b>收敛共识</b><em>输出可执行结论</em></span>
+        </li>
+      </ol>
+    </section>
+
+    <section class="section" id="scenarios">
+      <header class="sec-head">
+        <p class="sec-label" data-reveal="left"><b>04</b>Scenarios</p>
+        <div>
+          <h2 data-reveal="mask">从客服到研发，都有现成打法</h2>
+          <p class="sec-sub" data-reveal style="--d: .1s">内置模板覆盖常见业务场景，改改提示词就能上线。</p>
+        </div>
+      </header>
+
+      <div class="scenes">
+        <article class="scene" data-reveal style="--d: .05s">
+          <span class="scene-tag">客服</span>
+          <h3>工单分流与自动回复</h3>
+          <p>识别意图、检索知识库、生成回复并转交人工，全流程留痕。</p>
+          <dl class="scene-metric"><dt>-62%</dt><dd>首次响应时间</dd></dl>
+        </article>
+        <article class="scene" data-reveal style="--d: .13s">
+          <span class="scene-tag">研发</span>
+          <h3>代码评审与缺陷定位</h3>
+          <p>接入仓库与 CI，自动跑静态检查、生成评审意见并定位回归。</p>
+          <dl class="scene-metric"><dt>3.4×</dt><dd>评审吞吐量</dd></dl>
+        </article>
+        <article class="scene" data-reveal style="--d: .21s">
+          <span class="scene-tag">数据</span>
+          <h3>自然语言取数与报表</h3>
+          <p>把业务问题翻译成 SQL，执行后生成图表与结论，权限可控。</p>
+          <dl class="scene-metric"><dt>-48%</dt><dd>临时取数工单</dd></dl>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="pipeline">
+      <header class="sec-head">
+        <p class="sec-label" data-reveal="left"><b>05</b>Pipeline</p>
+        <div>
+          <h2 data-reveal="mask">四步搭好一个智能体</h2>
+          <p class="sec-sub" data-reveal style="--d: .1s">不用从零造轮子，把精力留给真正重要的业务逻辑。</p>
+        </div>
+      </header>
+
+      <div class="timeline">
+        <div class="timeline-line" aria-hidden="true"><span></span></div>
+
+        <div class="step" data-reveal style="--d: .04s">
+          <div class="step-index">01</div>
+          <div class="step-body">
+            <h3>接入模型</h3>
+            <p>填入任意兼容 OpenAI 协议的密钥，或指向本地推理服务，统一成一套调用接口。</p>
+            <div class="chips"><span>OpenAI 兼容</span><span>本地模型</span><span>自动回退</span></div>
+          </div>
+        </div>
+
+        <div class="step" data-reveal style="--d: .1s">
+          <div class="step-index">02</div>
+          <div class="step-body">
+            <h3>编排工作流</h3>
+            <p>用 YAML 描述节点与连线，声明并行、条件分支与重试策略，版本化管理每次改动。</p>
+            <div class="chips"><span>YAML</span><span>并行分支</span><span>重试策略</span></div>
+          </div>
+        </div>
+
+        <div class="step" data-reveal style="--d: .16s">
+          <div class="step-index">03</div>
+          <div class="step-body">
+            <h3>挂载工具与记忆</h3>
+            <p>注册工具函数、接入知识库，智能体按需检索与调用，全程带参数校验。</p>
+            <div class="chips"><span>Function Call</span><span>向量检索</span><span>沙箱执行</span></div>
+          </div>
+        </div>
+
+        <div class="step" data-reveal style="--d: .22s">
+          <div class="step-index">04</div>
+          <div class="step-body">
+            <h3>观测与优化</h3>
+            <p>看板实时查看每次运行的链路、耗时与成本，用真实数据持续调优提示词与路由。</p>
+            <div class="chips"><span>链路追踪</span><span>成本分析</span><span>评测集</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="terminal">
+      <div class="terminal-grid">
+        <div class="terminal-copy">
+          <p class="sec-label" data-reveal="left"><b>06</b>Quickstart</p>
+          <h2 data-reveal="mask">三条命令，跑起来</h2>
+          <p class="sec-sub" data-reveal style="--d: .08s">初始化项目、启动运行时、观察智能体自己思考并调用工具。</p>
+          <ul class="check-list" data-reveal style="--d: .14s">
+            <li>零配置启动，默认本地存储，不强制登录</li>
+            <li>热重载工作流，改完保存立即生效</li>
+            <li>每条日志都可展开查看完整的调用参数</li>
+          </ul>
+          <button class="btn btn-ghost btn-sm" id="termReplay" type="button">重新播放</button>
+        </div>
+
+        <div class="terminal" data-reveal="scale" style="--d: .12s">
+          <div class="term-bar" aria-hidden="true">
+            <i></i><i></i><i></i>
+            <span>agentos — zsh</span>
+          </div>
+          <pre class="term-body" id="termBody" aria-label="终端演示"></pre>
+        </div>
+      </div>
+    </section>
+
+    <section class="section metrics" id="metrics">
+      <div class="metrics-grid" data-reveal>
+        <div class="metric">
+          <div class="metric-num"><strong data-count="99.9" data-decimals="1">0</strong><span>%</span></div>
+          <p>服务可用性</p>
+        </div>
+        <div class="metric">
+          <div class="metric-num"><strong data-count="120">0</strong><span>ms</span></div>
+          <p>平均首字节</p>
+        </div>
+        <div class="metric">
+          <div class="metric-num"><strong data-count="24">0</strong><span>/7</span></div>
+          <p>全时观测</p>
+        </div>
+        <div class="metric">
+          <div class="metric-num"><strong data-count="100">0</strong><span>%</span></div>
+          <p>开源可自托管</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="voices">
+      <header class="sec-head">
+        <p class="sec-label" data-reveal="left"><b>07</b>Customers</p>
+        <div>
+          <h2 data-reveal="mask">他们已经在用</h2>
+        </div>
+      </header>
+      <div class="quotes">
+        <figure class="quote" data-reveal style="--d: .05s">
+          <blockquote>“接入 AgentOS 之后，我们把客服智能体的上线周期从两周压缩到了两天。”</blockquote>
+          <figcaption><span class="avatar a1">林</span><div><strong>林舟</strong><em>Nova Labs · 工程负责人</em></div></figcaption>
+        </figure>
+        <figure class="quote" data-reveal style="--d: .13s">
+          <blockquote>“可观测做到了我们想要的程度，每次调用花了多少钱终于有答案了。”</blockquote>
+          <figcaption><span class="avatar a2">陈</span><div><strong>陈默</strong><em>Hexa · CTO</em></div></figcaption>
+        </figure>
+        <figure class="quote" data-reveal style="--d: .21s">
+          <blockquote>“开源、可自托管，数据完全留在自己手里，这一点对我们非常关键。”</blockquote>
+          <figcaption><span class="avatar a3">周</span><div><strong>周岚</strong><em>Orbit · 平台架构师</em></div></figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="section" id="pricing">
+      <header class="sec-head">
+        <p class="sec-label" data-reveal="left"><b>08</b>Pricing</p>
+        <div>
+          <h2 data-reveal="mask">从个人项目到企业集群</h2>
+          <p class="sec-sub" data-reveal style="--d: .1s">开源版永久免费，需要团队协作与支持时再升级。</p>
+        </div>
+      </header>
+
+      <div class="plans">
+        <article class="plan" data-reveal style="--d: .05s">
+          <h3>Community</h3>
+          <div class="price"><strong>¥0</strong><span>/ 永久免费</span></div>
+          <p class="plan-desc">适合个人开发者与小项目</p>
+          <ul>
+            <li>单机部署</li>
+            <li>全部核心功能</li>
+            <li>社区支持</li>
+            <li>MIT 协议</li>
+          </ul>
+          <a class="btn btn-ghost" href="https://github.com/czp860560-cyber/agentos-site" target="_blank" rel="noreferrer">获取源码</a>
+        </article>
+
+        <article class="plan plan-hot" data-reveal style="--d: .12s">
+          <span class="plan-badge">最受欢迎</span>
+          <h3>Pro</h3>
+          <div class="price"><strong>¥99</strong><span>/ 月</span></div>
+          <p class="plan-desc">适合小团队日常使用</p>
+          <ul>
+            <li>多节点集群</li>
+            <li>团队协作空间</li>
+            <li>评测集与回归测试</li>
+            <li>优先工单支持</li>
+          </ul>
+          <a class="btn btn-primary" href="#cta">开始试用</a>
+        </article>
+
+        <article class="plan" data-reveal style="--d: .19s">
+          <h3>Enterprise</h3>
+          <div class="price"><strong>定制</strong></div>
+          <p class="plan-desc">适合对合规有要求的企业</p>
+          <ul>
+            <li>私有化部署</li>
+            <li>SSO 与审计日志</li>
+            <li>专属客户成功</li>
+            <li>SLA 保障</li>
+          </ul>
+          <a class="btn btn-ghost" href="#cta">联系咨询</a>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="faq">
+      <header class="sec-head">
+        <p class="sec-label" data-reveal="left"><b>09</b>FAQ</p>
+        <div>
+          <h2 data-reveal="mask">常见问题</h2>
+        </div>
+      </header>
+
+      <div class="faq">
+        <details class="faq-item" data-reveal style="--d: .03s">
+          <summary><span>AgentOS 和直接调模型 API 有什么区别？</span><i></i></summary>
+          <p>直接调 API 只解决“一次生成”，而 AgentOS 负责的是多步任务的编排：状态管理、工具调用、记忆检索、失败重试与全链路观测。</p>
+        </details>
+        <details class="faq-item" data-reveal style="--d: .07s">
+          <summary><span>支持哪些模型？</span><i></i></summary>
+          <p>任何兼容 OpenAI Chat Completions 协议的服务都能直接接入，也可以接本地推理框架；不同节点可以配置不同模型。</p>
+        </details>
+        <details class="faq-item" data-reveal style="--d: .11s">
+          <summary><span>数据会上传到云端吗？</span><i></i></summary>
+          <p>不会。默认使用本地存储，会话记录、向量索引和日志都留在你自己的机器上，除非你主动配置外部存储。</p>
+        </details>
+        <details class="faq-item" data-reveal style="--d: .15s">
+          <summary><span>能部署到自己的服务器吗？</span><i></i></summary>
+          <p>可以。AgentOS 以单二进制发布，支持 Docker、裸机与主流 PaaS，开源版采用 MIT 协议，可自由修改与自托管。</p>
+        </details>
+        <details class="faq-item" data-reveal style="--d: .19s">
+          <summary><span>Pro 版可以随时取消吗？</span><i></i></summary>
+          <p>可以。按月订阅，随时可在控制台取消，取消后当月剩余时间仍可正常使用，数据随时可导出。</p>
+        </details>
+        <details class="faq-item" data-reveal style="--d: .23s">
+          <summary><span>这个页面是怎么托管的？</span><i></i></summary>
+          <p>静态文件托管在 GitHub Pages，绑定自定义域名，并通过 Let's Encrypt 自动签发 HTTPS 证书，推送 main 分支即可更新。</p>
+        </details>
+      </div>
+    </section>
+
+    <section class="section" id="cta">
+      <div class="cta" data-reveal="scale">
+        <p class="sec-label"><b>10</b>Get Started</p>
+        <h2>把下一个智能体，<br /><span class="grad">交给 AgentOS</span></h2>
+        <p>克隆仓库、推送代码，几分钟内上线你的第一个智能体。</p>
+        <div class="cta-actions">
+          <a class="btn btn-primary" href="https://github.com/czp860560-cyber/agentos-site" target="_blank" rel="noreferrer">前往 GitHub</a>
+          <a class="btn btn-ghost" href="#top">回到顶部</a>
+        </div>
+      </div>
+    </section>
   </main>
+
+  <footer class="footer">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="logo" href="#top">
+          <span class="logo-mark" aria-hidden="true"></span>
+          AgentOS
+        </a>
+        <p>把模型、工具与记忆组织成可编排的运行环境。</p>
+      </div>
+      <div class="footer-col">
+        <h4>产品</h4>
+        <a href="#capabilities">能力</a>
+        <a href="#console">控制台</a>
+        <a href="#scenarios">场景</a>
+        <a href="#pricing">定价</a>
+      </div>
+      <div class="footer-col">
+        <h4>资源</h4>
+        <a href="#terminal">演示</a>
+        <a href="#faq">常见问题</a>
+        <a href="https://github.com/czp860560-cyber/agentos-site" target="_blank" rel="noreferrer">GitHub</a>
+      </div>
+      <div class="footer-col">
+        <h4>站点</h4>
+        <a href="#top">顶部</a>
+        <a href="#metrics">数据</a>
+        <a href="#voices">客户</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2026 AgentOS · Hosted on GitHub Pages</p>
+      <p>Built with Three.js</p>
+    </div>
+  </footer>
+
+  <script type="module" src="./app.js?v=9"></script>
+  <script src="./fallback2d.js?v=9" defer></script>
 </body>
 </html>
